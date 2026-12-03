@@ -6,6 +6,8 @@
 > Shamir's Secret Sharing over GF(256) and encodes each share as BIP-39
 > English words, making shares human-readable, speakable, and checksum-verified.
 
+Needs: Node.js 20.19+ or a browser. No network, no money, no account, no Nostr, no Lightning.
+
 shamir-words is for developers building key backup, social recovery, or
 threshold-access systems who need shares that humans can handle without
 mistakes. It depends on @noble/hashes (SHA-256) and @scure/bip39 (wordlist),
