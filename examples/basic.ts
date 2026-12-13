@@ -6,7 +6,7 @@
 
 import {
   splitSecret,
-  reconstructSecret,
+  reconstructSecretStrict,
   shareToWords,
   wordsToShare,
 } from '../src/index.js';
@@ -35,7 +35,7 @@ console.log();
 // Pick any 3 shares, decode from words, and reconstruct
 const selected = [wordShares[0]!, wordShares[2]!, wordShares[4]!];
 const decoded = selected.map(wordsToShare);
-const recovered = reconstructSecret(decoded, 3);
+const recovered = reconstructSecretStrict(decoded, 3);
 
 console.log('Recovered secret:', new TextDecoder().decode(recovered));
 console.log('Match:', new TextDecoder().decode(recovered) === new TextDecoder().decode(secret));

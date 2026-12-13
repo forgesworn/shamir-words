@@ -40,12 +40,12 @@ ESM only. Requires Node.js 20.19 or later, the floor set by `@noble/hashes` v2.
 
 ## Quick Start
 
-This example uses only the v2 functions, so it works on both tags.
+This example uses the existing v2 word format with strict recovery from version 1.3.0.
 
 ```typescript
 import {
   splitSecret,
-  reconstructSecret,
+  reconstructSecretStrict,
   shareToWords,
   wordsToShare,
 } from '@forgesworn/shamir-words';
@@ -65,7 +65,7 @@ const wordShares = shares.map(shareToWords);
 
 // Later: decode words back to shares and reconstruct
 const decoded = wordShares.map(wordsToShare);
-const recovered = reconstructSecret(decoded, 3);
+const recovered = reconstructSecretStrict(decoded, 3);
 // recovered === secret
 ```
 
@@ -89,6 +89,10 @@ in the word formats: `splitSecret` itself (as of `@forgesworn/shamir-core`
 1.0.3) does not check an upper bound, but `shareToWords`, `shareToWordsV3` and `splitSecretToWordsV3` throw
 `ShamirValidationError` for share data longer than 255 bytes.
 
+### `reconstructSecretStrict(shares, threshold)`
+
+Use `reconstructSecretStrict(shares, threshold)` from version 1.3.0 with the original threshold (2–255). Every used share must have matching integer metadata. Both recovery functions use only the first `threshold` shares. Legacy `reconstructSecret` accepts missing or non-integer metadata. Neither function authenticates shares. Typed v3 recovery uses strict reconstruction and still checks its fingerprint.
+
 ### `reconstructSecret(shares, threshold)`
 
 Reconstruct a secret from shares using Lagrange interpolation. Re-exported from
@@ -105,7 +109,7 @@ Only the first `threshold` entries of `shares` are used. Any further shares are
 ignored and are not validated, so a duplicate ID or bad data beyond that point
 goes unnoticed. Throws `ShamirValidationError` when:
 
-- `threshold` is not a safe integer of at least 2
+- `threshold` is not a safe integer in [2, 255]
 - `shares` is not an array, or has fewer than `threshold` entries (too few shares)
 - a used share is not an object, has an `id` that is not an integer in 1-255, or has `data` that is not a `Uint8Array`
 - two used shares have the same `id` (duplicate IDs)

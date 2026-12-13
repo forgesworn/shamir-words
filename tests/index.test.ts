@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   splitSecret,
   reconstructSecret,
+  reconstructSecretStrict,
+  ShamirValidationError,
   shareToWords,
   wordsToShare,
   shareToWordsV3,
@@ -591,5 +593,33 @@ describe('shamir-words', () => {
       const recovered = reconstructSecret(recoveredShares, 2);
       expect(recovered).toEqual(secret);
     });
+  });
+});
+
+describe('recovery with matching thresholds', () => {
+  // Fixed shares of [42] from f(x) = 42 + x + x², encoded with shamir-words 1.2.0.
+  it('recovers existing v2 and v3 words without changing their encoding', () => {
+    const v2 = [
+      'absurd blossom enhance project',
+      'absurd blossom mention theme',
+      'absurd blossom sleep scale',
+    ].map(text => text.split(' '));
+    const v3 = [
+      'able crater school abandon awake level van admit put plate oval car poet practice little parade',
+      'able crater school abandon awake license van admit put plate oval car soup liberty cabbage parade',
+      'able crater school abandon awake like van admit put plate oval car soul vote thunder length',
+    ].map(text => text.split(' '));
+    const decoded = v2.map(wordsToShare);
+    const secret = Uint8Array.of(42);
+    expect(decoded.map(shareToWords)).toEqual(v2);
+    expect(decoded.map(s => shareToWordsV3(s, { secret, payloadKind: 'opaque' }))).toEqual(v3);
+    expect(reconstructSecretStrict(decoded, 3)).toEqual(secret);
+    expect(reconstructWordsV3(v3).secret).toEqual(secret);
+  });
+
+  it('rejects malformed metadata in strict recovery while retaining legacy recovery', () => {
+    const bare = splitSecret(Uint8Array.of(42), 2, 3).map(({ id, data }) => ({ id, data })) as ShamirShare[];
+    expect(() => reconstructSecretStrict(bare, 2)).toThrow(ShamirValidationError);
+    expect(reconstructSecret(bare, 2)).toEqual(Uint8Array.of(42));
   });
 });
