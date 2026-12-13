@@ -8,13 +8,14 @@ import { wordlist as BIP39_WORDLIST } from '@scure/bip39/wordlists/english.js';
 export {
   splitSecret,
   reconstructSecret,
+  reconstructSecretStrict,
   ShamirError,
   ShamirValidationError,
   ShamirCryptoError,
 } from '@forgesworn/shamir-core';
 export type { ShamirShare } from '@forgesworn/shamir-core';
 
-import { reconstructSecret, ShamirValidationError, splitSecret } from '@forgesworn/shamir-core';
+import { reconstructSecretStrict, ShamirValidationError, splitSecret } from '@forgesworn/shamir-core';
 import type { ShamirShare } from '@forgesworn/shamir-core';
 
 /** O(1) word-to-index lookup, built once at module load */
@@ -554,7 +555,7 @@ export function reconstructWordsV3(wordShares: string[][]): ReconstructedWordsV3
       }
     }
 
-    secret = reconstructSecret(decoded.map((item) => item.share), first.share.threshold);
+    secret = reconstructSecretStrict(decoded.map((item) => item.share), first.share.threshold);
     const actual = secretFingerprintBytes(first.payloadKind, secret);
     let mismatch = 0;
     const expected = fingerprint.toLowerCase();

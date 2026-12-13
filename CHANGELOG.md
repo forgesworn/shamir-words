@@ -1,3 +1,9 @@
+## [1.3.0](https://github.com/forgesworn/shamir-words/compare/v1.2.0...v1.3.0) (2026-12-13)
+
+### Added
+
+* Re-export `reconstructSecretStrict` from `@forgesworn/shamir-core` 1.1.0 and use it for typed v3 recovery. The legacy API and both word encodings remain compatible. The v3 envelope is still alpha.
+
 ## [1.2.0](https://github.com/forgesworn/shamir-words/compare/v1.1.0...v1.2.0) (2026-10-19)
 
 Promotes `1.2.0-alpha.1` to `latest`, with the changes below. The v3 typed
